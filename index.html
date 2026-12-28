@@ -16,20 +16,37 @@
       <a href="#" class="brand">
         <span class="brand__text">PUNTO <span class="accent">UV</span></span>
       </a>
-      <button id="cartToggleBtn" class="cart-btn" aria-label="Abrir carrito">
-        <span>Carrito</span>
-        <span id="cartCount" class="cart-btn__badge">0</span>
-      </button>
+
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="#catalogo" class="nav__link">Catálogo</a>
+        <a href="#estuches" class="nav__link">Estuches</a>
+        <a href="#envios" class="nav__link">Envíos</a>
+        <a href="#contacto" class="nav__link">Contacto</a>
+      </nav>
+
+      <div class="header__actions">
+        <button id="favFilterBtn" class="icon-btn" aria-label="Ver favoritos" title="Favoritos">
+          <span>♡</span>
+          <span id="favCount" class="cart-btn__badge">0</span>
+        </button>
+        <button id="cartToggleBtn" class="cart-btn" aria-label="Abrir carrito">
+          <span>Carrito</span>
+          <span id="cartCount" class="cart-btn__badge">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Hero -->
   <section class="hero">
     <div class="container hero__inner">
-      <p class="hero__eyebrow">Paraná, Entre Ríos · Envíos</p>
+      <p class="hero__eyebrow">Paraná, Entre Ríos · Envíos a todo el país</p>
       <h1 class="hero__title">Gafas de sol con filtro <span class="gold">UV400</span> real.</h1>
-      <p class="hero__subtitle">Estilos clásicos, urbanos y de temporada. Estuche rígido incluido en cada par.</p>
-      <a href="#catalogo" class="btn btn--primary">Ver catálogo</a>
+      <p class="hero__subtitle">Estilos clásicos, urbanos, sport y blue light. Estuche rígido incluido en cada par.</p>
+      <div class="hero__actions">
+        <a href="#catalogo" class="btn btn--primary">Ver catálogo</a>
+        <a href="#estuches" class="btn btn--outline">Ver beneficios</a>
+      </div>
     </div>
   </section>
 
@@ -68,10 +85,35 @@
         </div>
       </div>
 
+      <!-- Chips de filtro rápido -->
+      <div id="categoryChips" class="chips" role="tablist" aria-label="Filtrar por estilo">
+        <button type="button" class="chip chip--active" data-chip="todos">Todos</button>
+        <button type="button" class="chip" data-chip="Clásico">Clásico</button>
+        <button type="button" class="chip" data-chip="UV400">UV400</button>
+        <button type="button" class="chip" data-chip="Blue Light">Blue Light</button>
+        <button type="button" class="chip" data-chip="Sport">Sport</button>
+      </div>
+
       <div id="catalogGrid" class="grid"></div>
       <p id="emptyState" class="empty-state hidden">No se encontraron modelos con ese filtro.</p>
     </div>
   </main>
+
+  <!-- Sección Estuches -->
+  <section id="estuches" class="info-section">
+    <div class="container info-grid">
+      <div class="info-card">
+        <span class="card__cat">Incluido en cada compra</span>
+        <h3>Estuche rígido de protección</h3>
+        <p>Todas tus gafas Punto UV vienen con estuche rígido protector para que las lleves seguras a todos lados sin rayaduras ni golpes.</p>
+      </div>
+      <div class="info-card" id="envios">
+        <span class="card__cat">Logística y pagos</span>
+        <h3>Retiros en Paraná y envíos</h3>
+        <p>Podés retirar sin cargo en Paraná, pedir cadetería en el día o recibir por correo en cualquier punto del país. <strong>10% OFF</strong> abonando por transferencia.</p>
+      </div>
+    </div>
+  </section>
 
   <!-- Modal de detalle de producto -->
   <div id="productModal" class="modal hidden" role="dialog" aria-modal="true">
@@ -82,7 +124,7 @@
     </div>
   </div>
 
-  <!-- Drawer del Carrito (Etapa 2) -->
+  <!-- Drawer del Carrito -->
   <div id="cartOverlay" class="drawer-overlay hidden"></div>
   <aside id="cartDrawer" class="drawer hidden" aria-label="Carrito de compras">
     <div class="drawer__header">
@@ -146,7 +188,7 @@
         <strong id="cartTransferTotal">$0</strong>
       </div>
       <button type="submit" form="checkoutForm" class="btn btn--primary btn--block">
-        Continuar al pago (Etapa 3)
+        Finalizar pedido por WhatsApp
       </button>
     </div>
   </aside>
@@ -154,9 +196,9 @@
   <!-- Toast de confirmación -->
   <div id="toast" class="toast hidden"></div>
 
-  <footer class="footer">
+  <footer id="contacto" class="footer">
     <div class="container">
-      <p>© 2026 Punto UV · @puntouv_ · Paraná, Entre Ríos</p>
+      <p>© 2026 Punto UV · <a href="https://instagram.com/puntouv_" target="_blank" rel="noopener" style="color:inherit">@puntouv_</a> · Paraná, Entre Ríos</p>
     </div>
   </footer>
 
