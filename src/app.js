@@ -349,13 +349,31 @@ function bindEvents() {
   document.getElementById('searchInput').addEventListener('input', renderCatalog);
   document.getElementById('categoryFilter').addEventListener('change', renderCatalog);
   document.getElementById('sortSelect').addEventListener('change', renderCatalog);
+const favFilterBtn = document.getElementById('favFilterBtn');
+  if (favFilterBtn) {
+    favFilterBtn.addEventListener('click', () => {
+      onlyFavs = !onlyFavs;
+      favFilterBtn.classList.toggle('icon-btn--active', onlyFavs);
+      renderCatalog();
+    });
+  }
 
+  document.querySelectorAll('[data-chip]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('[data-chip]').forEach(c => c.classList.remove('chip--active'));
+      chip.classList.add('chip--active');
+      document.getElementById('categoryFilter').value = chip.dataset.chip;
+      renderCatalog();
+    });
+  });
   document.getElementById('cartToggleBtn').addEventListener('click', openDrawer);
   document.getElementById('cartCloseBtn').addEventListener('click', closeDrawer);
   document.getElementById('cartOverlay').addEventListener('click', closeDrawer);
 
   // Delegación de clics en catálogo, modal y carrito
   document.body.addEventListener('click', (e) => {
+    const favBtn = e.target.closest('[data-fav]');
+    if (favBtn) return toggleFav(favBtn.dataset.fav);
     const addBtn = e.target.closest('[data-add]');
     if (addBtn) {
       addToCart(addBtn.dataset.add);
