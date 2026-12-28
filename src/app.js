@@ -258,13 +258,31 @@ function renderCart() {
 function openModal(productId) {
   const p = products.find(item => item.id === productId);
   if (!p) return;
+
+  const gallery = Array.isArray(p.images) && p.images.length > 0 ? p.images : [p.image];
+  const thumbsHtml = gallery.length > 1
+    ? `<div style="display:flex;gap:8px;margin-top:10px;justify-content:center">
+        ${gallery.map((src, idx) => `
+          <img
+            src="${src}"
+            alt="${p.name} ${idx + 1}"
+            data-thumb="${src}"
+            style="width:60px;height:60px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid ${idx === 0 ? '#111' : '#e5e5e5'}"
+          />
+        `).join('')}
+      </div>`
+    : '';
+
   document.getElementById('modalBody').innerHTML = `
     <div class="modal__grid">
-      <img class="modal__img" src="${p.image}" alt="${p.name}" />
+      <div>
+        <img id="modalMainImg" class="modal__img" src="${gallery[0]}" alt="${p.name}" />
+        ${thumbsHtml}
+      </div>
       <div>
         <span class="card__cat">${p.category}</span>
         <h2 style="margin:6px 0 10px">${p.name}</h2>
-        <p style="color:#66666E;font-size:0.95rem;margin-bottom:16px">${p.description}</p>
+        <p style="color:#66666E;font-size:0.95rem;margin-bottom:16px">${p.description || 'Protección UV400. Estuche rígido incluido.'}</p>
         <p style="font-size:1.5rem;font-weight:800;margin-bottom:18px">${fmt(p.price)}</p>
         <button class="btn btn--primary btn--block" data-add="${p.id}" data-close-after="true">Agregar al carrito</button>
       </div>
@@ -321,7 +339,16 @@ function bindEvents() {
     if (viewEl) return openModal(viewEl.dataset.view);
 
     if (e.target.closest('[data-close="modal"]')) return closeModal();
-
+const thumb = e.target.closest('[data-thumb]');
+    if (thumb) {
+      const mainImg = document.getElementById('modalMainImg');
+      if (mainImg) mainImg.src = thumb.dataset.thumb;
+      thumb.parentElement.querySelectorAll('[data-thumb]').forEach(el => {
+        el.style.borderColor = '#e5e5e5';
+      });
+      thumb.style.borderColor = '#111';
+      return;
+    }
     const inc = e.target.closest('[data-inc]');
     if (inc) return updateQty(inc.dataset.inc, 1);
 
