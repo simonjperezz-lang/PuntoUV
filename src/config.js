@@ -1,4 +1,4 @@
-export const STORE_CONFIG = {
+export const CONFIG = {
   // Pegá acá las URLs publicadas en CSV de tu planilla de Google (ver Etapa 4)
   SHEET_PRODUCTS_CSV_URL: "",
   SHEET_CONFIG_CSV_URL: "",
