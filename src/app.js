@@ -419,13 +419,35 @@ const thumb = e.target.closest('[data-thumb]');
     });
   });
 
-  // Envío provisional del formulario (en Etapa 3 se conecta con WhatsApp y Mercado Pago)
   document.getElementById('checkoutForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const name = document.getElementById('custName').value.trim();
-    const entrega = document.querySelector('input[name="entrega"]:checked').value;
-    showToast(`¡Listo ${name}! Entrega: ${entrega}. En Etapa 3 conectamos WhatsApp y Mercado Pago.`);
-  });
+  e.preventDefault();
+  if (!cart.length) return;
+
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const entrega = document.querySelector('input[name="entrega"]:checked').value;
+  const address = document.getElementById('custAddress').value.trim();
+  const notes = document.getElementById('custNotes').value.trim();
+
+  const subtotal = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+  const transferTotal = Math.round(subtotal * 0.9);
+  const itemsText = cart.map(i => `• ${i.qty}x ${i.name} (${fmt(i.price * i.qty)})`).join('\n');
+
+  let msg = `¡Hola Punto UV! Quiero confirmar este pedido:\n\n${itemsText}\n\n`;
+  msg += `Subtotal: ${fmt(subtotal)}\n`;
+  msg += `Por transferencia (10% OFF): ${fmt(transferTotal)}\n\n`;
+  msg += `Entrega: ${entrega}\n`;
+  if (address) msg += `Dirección: ${address}\n`;
+  msg += `Nombre: ${name}\nWhatsApp: ${phone}\n`;
+  if (notes) msg += `Notas: ${notes}\n`;
+
+  const waNumber = (CONFIG?.WHATSAPP || '').replace(/\D/g, '');
+  if (!waNumber) {
+    showToast('Configurá tu número WHATSAPP en src/config.js');
+    return;
+  }
+  window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+});
 }
 
 init();
