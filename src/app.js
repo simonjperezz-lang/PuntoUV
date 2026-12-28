@@ -1,174 +1,301 @@
-import { STORE_CONFIG, FALLBACK_PRODUCTS } from "./config.js";
+import { CONFIG } from './config.js';
 
-const ars = (n) =>
-  new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n);
+const STORAGE_KEY = 'puntouv_cart_v1';
+let products = [];
+let cart = loadCart();
 
-let products = [...FALLBACK_PRODUCTS];
-let config = { ...STORE_CONFIG };
-let activeCategory = "Todos";
-let searchQuery = "";
-let sortMode = "featured";
+const fmt = (n) => new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS',
+  maximumFractionDigits: 0
+}).format(Number(n) || 0);
 
-const gridEl = document.getElementById("product-grid");
-const modalEl = document.getElementById("product-modal");
-const modalBodyEl = document.getElementById("modal-body");
+// Fallback demo si todavía no está conectada la planilla CSV
+const DEMO_PRODUCTS = [
+  { id: 'uv-01', name: 'Aviador Negro Ámbar', category: 'Aviador', price: 25000, image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600&q=80', description: 'Marco metálico negro mate con cristales ámbar UV400. Incluye estuche rígido.' },
+  { id: 'uv-02', name: 'Urbano Classic Noir', category: 'Urbano', price: 22000, image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&q=80', description: 'Diseño versátil para uso diario. Protección UV400 y estuche rígido.' },
+  { id: 'uv-03', name: 'Retro Slim Tortoise', category: 'Retro', price: 27000, image: 'https://images.unsplash.com/photo-1509695507497-903c140c43b0?w=600&q=80', description: 'Línea retro atemporal con bisagras reforzadas y estuche incluido.' }
+];
 
-function parseCsv(text) {
-  const lines = text.trim().split(/\r?\n/);
-  if (lines.length < 2) return [];
-  const headers = lines[0].split(",").map((h) => h.trim().replace(/^"|"$/g, ""));
-  return lines.slice(1).map((line) => {
-    const vals = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
-    const obj = {};
-    headers.forEach((h, i) => {
-      obj[h] = (vals[i] || "").trim().replace(/^"|"$/g, "");
-    });
-    return obj;
-  });
-}
-
-async function loadFromSheets() {
+// --- Persistencia en localStorage ---
+function loadCart() {
   try {
-    if (STORE_CONFIG.SHEET_PRODUCTS_CSV_URL) {
-      const res = await fetch(STORE_CONFIG.SHEET_PRODUCTS_CSV_URL);
-      const rows = parseCsv(await res.text());
-      if (rows.length) {
-        products = rows.map((r) => ({
-          ...r,
-          precio: r.precio ? Number(r.precio) : null,
-          colores: r.colores ? r.colores.split(",").map((c) => c.trim()).filter(Boolean) : ["a confirmar"],
-          fotos_extra: r.fotos_extra ? r.fotos_extra.split(",").map((s) => s.trim()).filter(Boolean) : [],
-        }));
-      }
-    }
-    if (STORE_CONFIG.SHEET_CONFIG_CSV_URL) {
-      const res = await fetch(STORE_CONFIG.SHEET_CONFIG_CSV_URL);
-      const rows = parseCsv(await res.text());
-      rows.forEach((r) => {
-        if (r.clave && r.valor) config[r.clave] = r.valor;
-      });
-    }
-  } catch (e) {
-    console.warn("No se pudo leer Google Sheets; mostrando datos locales:", e);
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch {
+    return [];
   }
-  renderCatalog();
 }
 
-function getFilteredProducts() {
-  let list = products.filter((p) => {
-    const matchCat = activeCategory === "Todos" || p.categoria === activeCategory;
-    const matchSearch = p.nombre.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchCat && matchSearch;
+function saveCart() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+}
+
+// --- Carga de catálogo ---
+async function init() {
+  try {
+    if (CONFIG?.SHEET_CSV_URL && !CONFIG.SHEET_CSV_URL.includes('TU_')) {
+      const res = await fetch(CONFIG.SHEET_CSV_URL);
+      const csv = await res.text();
+      products = parseCSV(csv);
+    } else {
+      products = DEMO_PRODUCTS;
+    }
+  } catch {
+    products = DEMO_PRODUCTS;
+  }
+
+  populateCategories();
+  renderCatalog();
+  renderCart();
+  bindEvents();
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n').filter(Boolean);
+  if (lines.length < 2) return DEMO_PRODUCTS;
+  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
+  return lines.slice(1).map((line, i) => {
+    const values = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+    const row = {};
+    headers.forEach((h, idx) => row[h] = values[idx] || '');
+    return {
+      id: row.id || `prod-${i}`,
+      name: row.nombre || row.name || 'Modelo Punto UV',
+      category: row.categoria || row.category || 'General',
+      price: Number(String(row.precio || row.price).replace(/[^0-9.-]/g, '')) || 0,
+      image: row.imagen || row.image || DEMO_PRODUCTS[0].image,
+      description: row.descripcion || row.description || 'Protección UV400. Estuche rígido incluido.'
+    };
   });
-  if (sortMode === "asc") list.sort((a, b) => (a.precio ?? Infinity) - (b.precio ?? Infinity));
-  if (sortMode === "desc") list.sort((a, b) => (b.precio ?? -1) - (a.precio ?? -1));
-  return list;
+}
+
+function populateCategories() {
+  const select = document.getElementById('categoryFilter');
+  const cats = [...new Set(products.map(p => p.category))];
+  select.innerHTML = `<option value="todos">Todas las categorías</option>` +
+    cats.map(c => `<option value="${c}">${c}</option>`).join('');
 }
 
 function renderCatalog() {
-  const list = getFilteredProducts();
-  const disc = Number(config.descuentoTransferencia || 10);
+  const grid = document.getElementById('catalogGrid');
+  const empty = document.getElementById('emptyState');
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const cat = document.getElementById('categoryFilter').value;
+  const sort = document.getElementById('sortSelect').value;
+
+  let list = products.filter(p => {
+    const matchQ = p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+    const matchC = cat === 'todos' || p.category === cat;
+    return matchQ && matchC;
+  });
+
+  if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+  if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+  if (sort === 'name-asc') list.sort((a, b) => a.name.localeCompare(b.name));
 
   if (!list.length) {
-    gridEl.innerHTML = `<p style="grid-column:1/-1;color:#5C5C66;">No se encontraron modelos con ese filtro.</p>`;
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
     return;
   }
 
-  gridEl.innerHTML = list.map((p) => {
-    const hasPrice = typeof p.precio === "number" && p.precio > 0;
-    const priceMain = hasPrice ? ars(p.precio) : "Precio a confirmar";
-    const priceTransfer = hasPrice
-      ? `${ars(Math.round(p.precio * (1 - disc / 100)))} con transferencia (-${disc}%)`
-      : `Transferencia (-${disc}%): a confirmar`;
-    const tag = p.etiqueta === "Nuevo" || p.etiqueta === "Viral"
-      ? `<span class="card-tag">${p.etiqueta}</span>`
-      : "";
-    const media = p.foto_principal
-      ? `<img src="${p.foto_principal}" alt="${p.nombre}" loading="lazy" />`
-      : `<div class="media-placeholder">Foto a confirmar</div>`;
-
-    return `
-      <article class="product-card" data-id="${p.id}">
-        <div class="card-media">${tag}${media}</div>
-        <div class="card-body">
-          <h3>${p.nombre}</h3>
-          <div class="price-main">${priceMain}</div>
-          <div class="price-transfer">${priceTransfer}</div>
-          <div class="color-dots">Colores: ${p.colores.join(", ")}</div>
-          <button type="button" class="btn-dark">Ver modelo</button>
+  empty.classList.add('hidden');
+  grid.innerHTML = list.map(p => `
+    <article class="card">
+      <img class="card__img" src="${p.image}" alt="${p.name}" data-view="${p.id}" loading="lazy" />
+      <div class="card__body">
+        <span class="card__cat">${p.category}</span>
+        <h3 class="card__title" data-view="${p.id}">${p.name}</h3>
+        <p class="card__price">${fmt(p.price)}</p>
+        <div class="card__actions">
+          <button class="btn btn--outline" style="flex:1" data-view="${p.id}">Ver</button>
+          <button class="btn btn--primary" style="flex:2" data-add="${p.id}">Agregar</button>
         </div>
-      </article>
-    `;
-  }).join("");
+      </div>
+    </article>
+  `).join('');
 }
 
-function openProductModal(id) {
-  const p = products.find((x) => x.id === id);
-  if (!p) return;
+// --- Lógica del Carrito ---
+function addToCart(productId) {
+  const prod = products.find(p => p.id === productId);
+  if (!prod) return;
 
-  const photos = [p.foto_principal, ...(p.fotos_extra || [])].filter(Boolean);
-  const disc = Number(config.descuentoTransferencia || 10);
-  const hasPrice = typeof p.precio === "number" && p.precio > 0;
+  const existing = cart.find(item => item.id === productId);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ id: prod.id, name: prod.name, price: prod.price, image: prod.image, qty: 1 });
+  }
 
-  modalBodyEl.innerHTML = `
-    <div>
-      ${photos.length
-        ? `<img id="modal-main-img" class="gallery-main" src="${photos[0]}" alt="${p.nombre}" />`
-        : `<div class="gallery-main">Fotos a confirmar</div>`}
-      ${photos.length > 1
-        ? `<div class="gallery-thumbs">${photos.map((src, i) => `<img src="${src}" class="${i === 0 ? "active" : ""}" data-src="${src}" alt="" />`).join("")}</div>`
-        : ""}
-    </div>
-    <div>
-      ${p.etiqueta ? `<span class="pill active">${p.etiqueta}</span>` : ""}
-      <h2 style="margin-top:8px">${p.nombre}</h2>
-      <div class="price-main" style="font-size:20px;margin-top:6px">${hasPrice ? ars(p.precio) : "Precio a confirmar"}</div>
-      <div class="price-transfer">${hasPrice ? `${ars(Math.round(p.precio * (1 - disc / 100)))} con transferencia (-${disc}%)` : "Transferencia (-10%): a confirmar"}</div>
-      <ul class="spec-list">
-        <li>• <strong>Filtro:</strong> UV400</li>
-        <li>• <strong>Medidas:</strong> ${p.medidas || "a confirmar"}</li>
-        <li>• <strong>Incluye:</strong> Estuche rígido negro con interior rojo</li>
-      </ul>
-      <div class="color-picker">
-        ${p.colores.map((c, i) => `<button type="button" class="color-btn ${i === 0 ? "active" : ""}" data-color="${c}">${c}</button>`).join("")}
+  saveCart();
+  renderCart();
+  showToast(`Agregaste "${prod.name}" al carrito`);
+}
+
+function updateQty(productId, delta) {
+  const item = cart.find(i => i.id === productId);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) {
+    cart = cart.filter(i => i.id !== productId);
+  }
+  saveCart();
+  renderCart();
+}
+
+function removeFromCart(productId) {
+  cart = cart.filter(i => i.id !== productId);
+  saveCart();
+  renderCart();
+}
+
+function renderCart() {
+  const countEl = document.getElementById('cartCount');
+  const itemsEl = document.getElementById('cartItems');
+  const emptyEl = document.getElementById('cartEmpty');
+  const formEl = document.getElementById('checkoutForm');
+  const footerEl = document.getElementById('cartFooter');
+  const subtotalEl = document.getElementById('cartSubtotal');
+  const transferEl = document.getElementById('cartTransferTotal');
+
+  const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
+  const subtotal = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+  const transferTotal = Math.round(subtotal * 0.9); // 10% OFF transferencia
+
+  countEl.textContent = totalQty;
+
+  if (!cart.length) {
+    itemsEl.innerHTML = '';
+    emptyEl.classList.remove('hidden');
+    formEl.classList.add('hidden');
+    footerEl.classList.add('hidden');
+    return;
+  }
+
+  emptyEl.classList.add('hidden');
+  formEl.classList.remove('hidden');
+  footerEl.classList.remove('hidden');
+
+  itemsEl.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <img class="cart-item__img" src="${item.image}" alt="${item.name}" />
+      <div>
+        <div class="cart-item__title">${item.name}</div>
+        <div class="cart-item__price">${fmt(item.price)} c/u</div>
+        <div class="qty-control">
+          <button class="qty-btn" data-dec="${item.id}" aria-label="Restar">−</button>
+          <span class="qty-val">${item.qty}</span>
+          <button class="qty-btn" data-inc="${item.id}" aria-label="Sumar">+</button>
+        </div>
       </div>
-      <button type="button" id="modal-add-btn" class="btn-primary w-full">Agregar al carrito (se conecta en Etapa 2)</button>
+      <div style="text-align:right">
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px">${fmt(item.price * item.qty)}</div>
+        <button class="remove-btn" data-rem="${item.id}">Quitar</button>
+      </div>
+    </div>
+  `).join('');
+
+  subtotalEl.textContent = fmt(subtotal);
+  transferEl.textContent = fmt(transferTotal);
+}
+
+// --- Modal y Drawer ---
+function openModal(productId) {
+  const p = products.find(item => item.id === productId);
+  if (!p) return;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal__grid">
+      <img class="modal__img" src="${p.image}" alt="${p.name}" />
+      <div>
+        <span class="card__cat">${p.category}</span>
+        <h2 style="margin:6px 0 10px">${p.name}</h2>
+        <p style="color:#66666E;font-size:0.95rem;margin-bottom:16px">${p.description}</p>
+        <p style="font-size:1.5rem;font-weight:800;margin-bottom:18px">${fmt(p.price)}</p>
+        <button class="btn btn--primary btn--block" data-add="${p.id}" data-close-after="true">Agregar al carrito</button>
+      </div>
     </div>
   `;
-
-  modalBodyEl.querySelectorAll(".gallery-thumbs img").forEach((img) => {
-    img.addEventListener("click", () => {
-      document.getElementById("modal-main-img").src = img.dataset.src;
-      modalBodyEl.querySelectorAll(".gallery-thumbs img").forEach((x) => x.classList.remove("active"));
-      img.classList.add("active");
-    });
-  });
-
-  modalBodyEl.querySelectorAll(".color-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      modalBodyEl.querySelectorAll(".color-btn").forEach((x) => x.classList.remove("active"));
-      btn.classList.add("active");
-    });
-  });
-
-  modalEl.classList.remove("hidden");
+  document.getElementById('productModal').classList.remove('hidden');
 }
 
-gridEl.addEventListener("click", (e) => {
-  const card = e.target.closest(".product-card");
-  if (card) openProductModal(card.dataset.id);
-});
-document.getElementById("category-filters").addEventListener("click", (e) => {
-  if (!e.target.classList.contains("pill")) return;
-  activeCategory = e.target.dataset.cat;
-  document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
-  e.target.classList.add("active");
-  renderCatalog();
-});
-document.getElementById("search-input").addEventListener("input", (e) => { searchQuery = e.target.value; renderCatalog(); });
-document.getElementById("sort-select").addEventListener("change", (e) => { sortMode = e.target.value; renderCatalog(); });
-document.addEventListener("click", (e) => {
-  if (e.target.dataset.close) document.getElementById(e.target.dataset.close).classList.add("hidden");
-});
+function closeModal() {
+  document.getElementById('productModal').classList.add('hidden');
+}
 
-loadFromSheets();
+function openDrawer() {
+  document.getElementById('cartOverlay').classList.remove('hidden');
+  document.getElementById('cartDrawer').classList.remove('hidden');
+}
+
+function closeDrawer() {
+  document.getElementById('cartOverlay').classList.add('hidden');
+  document.getElementById('cartDrawer').classList.add('hidden');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.remove('hidden');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.add('hidden'), 2200);
+}
+
+// --- Eventos ---
+function bindEvents() {
+  document.getElementById('searchInput').addEventListener('input', renderCatalog);
+  document.getElementById('categoryFilter').addEventListener('change', renderCatalog);
+  document.getElementById('sortSelect').addEventListener('change', renderCatalog);
+
+  document.getElementById('cartToggleBtn').addEventListener('click', openDrawer);
+  document.getElementById('cartCloseBtn').addEventListener('click', closeDrawer);
+  document.getElementById('cartOverlay').addEventListener('click', closeDrawer);
+
+  // Delegación de clics en catálogo, modal y carrito
+  document.body.addEventListener('click', (e) => {
+    const addBtn = e.target.closest('[data-add]');
+    if (addBtn) {
+      addToCart(addBtn.dataset.add);
+      if (addBtn.dataset.closeAfter) {
+        closeModal();
+        openDrawer();
+      }
+      return;
+    }
+
+    const viewEl = e.target.closest('[data-view]');
+    if (viewEl) return openModal(viewEl.dataset.view);
+
+    if (e.target.closest('[data-close="modal"]')) return closeModal();
+
+    const inc = e.target.closest('[data-inc]');
+    if (inc) return updateQty(inc.dataset.inc, 1);
+
+    const dec = e.target.closest('[data-dec]');
+    if (dec) return updateQty(dec.dataset.dec, -1);
+
+    const rem = e.target.closest('[data-rem]');
+    if (rem) return removeFromCart(rem.dataset.rem);
+  });
+
+  // Mostrar u ocultar campo de dirección según tipo de entrega
+  document.querySelectorAll('input[name="entrega"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const needsAddress = radio.value !== 'Retiro en Paraná';
+      const addrGroup = document.getElementById('addressGroup');
+      const addrInput = document.getElementById('custAddress');
+      addrGroup.classList.toggle('hidden', !needsAddress);
+      addrInput.required = needsAddress;
+    });
+  });
+
+  // Envío provisional del formulario (en Etapa 3 se conecta con WhatsApp y Mercado Pago)
+  document.getElementById('checkoutForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('custName').value.trim();
+    const entrega = document.querySelector('input[name="entrega"]:checked').value;
+    showToast(`¡Listo ${name}! Entrega: ${entrega}. En Etapa 3 conectamos WhatsApp y Mercado Pago.`);
+  });
+}
+
+init();
