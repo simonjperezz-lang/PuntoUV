@@ -3,7 +3,28 @@ import { CONFIG } from './config.js';
 const STORAGE_KEY = 'puntouv_cart_v1';
 let products = [];
 let cart = loadCart();
+const FAV_KEY = 'puntouv_favs_v1';
+let favorites = loadFavs();
+let onlyFavs = false;
 
+function loadFavs() {
+  try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { return []; }
+}
+function saveFavs() {
+  localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+}
+function toggleFav(id) {
+  favorites = favorites.includes(id)
+    ? favorites.filter(f => f !== id)
+    : [...favorites, id];
+  saveFavs();
+  updateFavBadge();
+  renderCatalog();
+}
+function updateFavBadge() {
+  const el = document.getElementById('favCount');
+  if (el) el.textContent = favorites.length;
+}
 const fmt = (n) => new Intl.NumberFormat('es-AR', {
   style: 'currency',
   currency: 'ARS',
