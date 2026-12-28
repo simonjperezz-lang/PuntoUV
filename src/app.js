@@ -368,7 +368,19 @@ const favFilterBtn = document.getElementById('favFilterBtn');
   document.getElementById('cartToggleBtn').addEventListener('click', openDrawer);
   document.getElementById('cartCloseBtn').addEventListener('click', closeDrawer);
   document.getElementById('cartOverlay').addEventListener('click', closeDrawer);
-
+// Efecto 3D en la gafa de la portada al pasar el cursor
+  const heroCard = document.getElementById('heroTiltCard');
+  if (heroCard) {
+    heroCard.addEventListener('mousemove', (e) => {
+      const rect = heroCard.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      heroCard.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 12}deg)`;
+    });
+    heroCard.addEventListener('mouseleave', () => {
+      heroCard.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+  }
   // Delegación de clics en catálogo, modal y carrito
   document.body.addEventListener('click', (e) => {
     const favBtn = e.target.closest('[data-fav]');
