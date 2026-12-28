@@ -122,6 +122,7 @@ async function init() {
   populateCategories();
   renderCatalog();
   renderCart();
+  updateFavBadge();
   bindEvents();
 }
 
@@ -161,7 +162,8 @@ function renderCatalog() {
   let list = products.filter(p => {
     const matchQ = p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
     const matchC = cat === 'todos' || p.category === cat;
-    return matchQ && matchC;
+    const matchF = !onlyFavs || favorites.includes(p.id);
+    return matchQ && matchC && matchF;
   });
 
   if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
@@ -175,20 +177,28 @@ function renderCatalog() {
   }
 
   empty.classList.add('hidden');
-  grid.innerHTML = list.map(p => `
+  grid.innerHTML = list.map(p => {
+    const isFav = favorites.includes(p.id);
+    return `
     <article class="card">
-      <img class="card__img" src="${p.image}" alt="${p.name}" data-view="${p.id}" loading="lazy" />
+      <div class="card__img-wrap">
+        <button type="button" class="fav-btn ${isFav ? 'fav-btn--active' : ''}" data-fav="${p.id}" aria-label="Guardar en favoritos">
+          ${isFav ? '♥' : '♡'}
+        </button>
+        <img class="card__img" src="${p.image}" alt="${p.name}" data-view="${p.id}" loading="lazy" />
+      </div>
       <div class="card__body">
         <span class="card__cat">${p.category}</span>
         <h3 class="card__title" data-view="${p.id}">${p.name}</h3>
+        <p class="card__desc">${p.description || 'Protección UV400 · Estuche rígido incluido'}</p>
         <p class="card__price">${fmt(p.price)}</p>
         <div class="card__actions">
           <button class="btn btn--outline" style="flex:1" data-view="${p.id}">Ver</button>
           <button class="btn btn--primary" style="flex:2" data-add="${p.id}">Agregar</button>
         </div>
       </div>
-    </article>
-  `).join('');
+    </article>`;
+  }).join('');
 }
 
 // --- Lógica del Carrito ---
