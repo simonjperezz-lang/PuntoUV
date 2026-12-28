@@ -22,7 +22,7 @@ const DEMO_PRODUCTS = [
   { id: 'uv-08', name: 'Cádiz', category: 'Blue Light', price: 25000, image: '/images/CADIZ.webp' },
   { id: 'uv-09', name: 'Cairo', category: 'UV400', price: 25000, image: '/images/CAIRO.webp' },
   { id: 'uv-10', name: 'Camden', category: 'UV400', price: 25000, image: '/images/CAMDEN.webp' },
-  { id: 'uv-11', name: 'Cozumel Marrón Claro', category: 'UV400', price: 25000, image: '/images/CCOZUMEL MARRON CLARO.webp' },
+  { id: 'uv-11', name: 'Cozumel Marrón Claro', category: 'UV400', price: 25000, image: '/images/COZUMEL MARRON CLARO.webp' },
   { id: 'uv-12', name: 'Chuck', category: 'UV400', price: 25000, image: '/images/CHUCK.webp' },
   { id: 'uv-13', name: 'Cozumel Amarillo', category: 'UV400', price: 25000, image: '/images/COZUMEL AMARILLO.webp' },
   { id: 'uv-14', name: 'Cozumel Azul', category: 'UV400', price: 25000, image: '/images/COZUMEL AZUL.webp' },
