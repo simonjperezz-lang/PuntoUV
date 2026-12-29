@@ -291,14 +291,17 @@ function openModal(productId) {
   if (!p) return;
 
   const gallery = Array.isArray(p.images) && p.images.length > 0 ? p.images : [p.image];
+  const isFav = favorites.includes(p.id);
+
   const thumbsHtml = gallery.length > 1
-    ? `<div style="display:flex;gap:8px;margin-top:10px;justify-content:center">
+    ? `<div class="modal__thumbs">
         ${gallery.map((src, idx) => `
           <img
             src="${src}"
-            alt="${p.name} ${idx + 1}"
+            alt="${p.name} vista ${idx + 1}"
+            class="modal__thumb"
             data-thumb="${src}"
-            style="width:60px;height:60px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid ${idx === 0 ? '#111' : '#e5e5e5'}"
+            style="border-color:${idx === 0 ? '#111' : '#e5e5e5'}"
           />
         `).join('')}
       </div>`
@@ -306,16 +309,40 @@ function openModal(productId) {
 
   document.getElementById('modalBody').innerHTML = `
     <div class="modal__grid">
-      <div>
-        <img id="modalMainImg" class="modal__img" src="${gallery[0]}" alt="${p.name}" />
+      <div class="modal__media-col">
+        <span class="modal__badge">UV400 + Estuche</span>
+        <div class="modal__media">
+          <img id="modalMainImg" src="${gallery[0]}" alt="${p.name}" />
+        </div>
         ${thumbsHtml}
       </div>
-      <div>
-        <span class="card__cat">${p.category}</span>
-        <h2 style="margin:6px 0 10px">${p.name}</h2>
-        <p style="color:#66666E;font-size:0.95rem;margin-bottom:16px">${p.description || 'Protección UV400. Estuche rígido incluido.'}</p>
-        <p style="font-size:1.5rem;font-weight:800;margin-bottom:18px">${fmt(p.price)}</p>
-        <button class="btn btn--primary btn--block" data-add="${p.id}" data-close-after="true">Agregar al carrito</button>
+      <div class="modal__info-col">
+        <span class="modal__cat">${p.category}</span>
+        <h3 class="modal__title">${p.name}</h3>
+        <p class="modal__price">${fmt(p.price)}</p>
+        <p class="modal__desc">${p.description || 'Protección UV400. Estuche rígido incluido.'}</p>
+
+        <div class="modal__specs">
+          <div class="modal__spec">
+            <span class="modal__spec-icon">🛡️</span>
+            <div>
+              <strong>Filtro UV400 real</strong>
+              <span>Bloquea los rayos UVA y UVB hasta 400 nm.</span>
+            </div>
+          </div>
+          <div class="modal__spec">
+            <span class="modal__spec-icon">🧳</span>
+            <div>
+              <strong>Incluye estuche rígido</strong>
+              <span>Estuche rígido incluido en cada par.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal__actions">
+          <button type="button" class="modal__fav ${isFav ? 'is-fav' : ''}" data-fav="${p.id}" aria-label="Guardar en favoritos">${isFav ? '♥' : '♡'}</button>
+          <button type="button" class="btn btn--primary modal__cta" data-add="${p.id}" data-close-after="true">Agregar al carrito</button>
+        </div>
       </div>
     </div>
   `;
