@@ -212,7 +212,17 @@ body {
 .chip--active { background: var(--bg-dark); color: #fff; border-color: var(--bg-dark); }
 
 /* Grid & Cards */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 24px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+@media (max-width: 980px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .grid { grid-template-columns: 1fr; }
+}
 .card {
   position: relative;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -320,3 +330,11 @@ body {
 }
 
 .footer { background: var(--bg-dark); color: #8A8A94; text-align: center; padding: 26px 0; font-size: 0.85rem; }
+.modal__media { overflow: hidden; border-radius: 14px; }
+#modalMainImg {
+  transition: transform 0.35s ease;
+  cursor: zoom-in;
+}
+#modalMainImg:hover {
+  transform: scale(1.28);
+}
