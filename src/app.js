@@ -185,6 +185,7 @@ function renderCatalog() {
           ${isFav ? '♥' : '♡'}
         </button>
         <img class="card__img" src="${p.image}" alt="${p.name}" data-view="${p.id}" loading="lazy" />
+        <button type="button" class="card__overlay-btn" data-view="${p.id}">Ver detalle</button>
       </div>
       <div class="card__body">
         <span class="card__cat">${p.category}</span>
