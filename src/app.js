@@ -432,7 +432,7 @@ const favFilterBtn = document.getElementById('favFilterBtn');
     const viewEl = e.target.closest('[data-view]');
     if (viewEl) return openModal(viewEl.dataset.view);
 
-    if (e.target.closest('[data-close="modal"]')) return closeModal();
+    if (e.target.closest('[data-close="modal"]') || e.target.id === 'productModal') return closeModal();
 const thumb = e.target.closest('[data-thumb]');
     if (thumb) {
       const mainImg = document.getElementById('modalMainImg');
