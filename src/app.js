@@ -493,6 +493,9 @@ const thumb = e.target.closest('[data-thumb]');
   }
   window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank');
 });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
 }
 
 init();
