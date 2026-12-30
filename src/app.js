@@ -20,6 +20,13 @@ function toggleFav(id) {
   saveFavs();
   updateFavBadge();
   renderCatalog();
+
+  // Actualizar también el botón de favorito adentro del modal si está abierto
+  const isFav = favorites.includes(id);
+  document.querySelectorAll(`.modal__fav[data-fav="${id}"]`).forEach(btn => {
+    btn.classList.toggle('is-fav', isFav);
+    btn.textContent = isFav ? '♥' : '♡';
+  });
 }
 function updateFavBadge() {
   const el = document.getElementById('favCount');
