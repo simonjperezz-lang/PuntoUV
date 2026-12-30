@@ -516,21 +516,18 @@ body {
 
 .modal__spec-icon {
   color: #C8102E;
-  background: #FFF1F3;
-  border: 1px solid #F7D4DA;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .modal__spec-icon svg {
-  width: 19px;
-  height: 19px;
+  width: 20px;
+  height: 20px;
   stroke: #C8102E;
+  fill: none;
 }
 
 .modal__spec strong {
