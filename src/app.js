@@ -112,12 +112,11 @@ function saveCart() {
 }
 
 // --- Carga de catálogo ---
-// --- Carga de catálogo ---
 async function init() {
   try {
-    if (CONFIG?.SHEET_CSV_URL && !CONFIG.SHEET_CSV_URL.includes('TU_')) {
-      const sep = CONFIG.SHEET_CSV_URL.includes('?') ? '&' : '?';
-      const res = await fetch(`${CONFIG.SHEET_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
+    if (CONFIG?.SHEET_PRODUCTS_CSV_URL && !CONFIG.SHEET_PRODUCTS_CSV_URL.includes('TU_')) {
+      const sep = CONFIG.SHEET_PRODUCTS_CSV_URL.includes('?') ? '&' : '?';
+      const res = await fetch(`${CONFIG.SHEET_PRODUCTS_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error('Error al leer la planilla');
       const csv = await res.text();
       products = parseCSV(csv);
