@@ -1,6 +1,6 @@
 export const CONFIG = {
   // Pegá acá las URLs publicadas en CSV de tu planilla de Google (ver Etapa 4)
-  SHEET_PRODUCTS_CSV_URL: "",
+  SHEET_PRODUCTS_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMl_v_szw_69QvG4dLbzRrovMciO6Yj59i9nqHRlrLOt1jX72ySyZqOcqLYE1cSmZIszQ5GpSXwddV/pub?gid=0&single=true&output=csv",
   SHEET_CONFIG_CSV_URL: "",
 
   // Datos por defecto mientras no conectes la planilla
