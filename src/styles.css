@@ -444,11 +444,11 @@ body {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transform: scale(1.12);
+  transform: scale((0.95);
   transition: transform 0.35s ease;
   cursor: zoom-in;
 }
-#modalMainImg:hover { transform: scale(1.32); }
+#modalMainImg:hover { transform: scale(1.18); }
 
 .modal__thumbs { display: flex; gap: 10px; flex-wrap: wrap; }
 .modal__thumb {
