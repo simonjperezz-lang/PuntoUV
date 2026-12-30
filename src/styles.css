@@ -515,10 +515,22 @@ body {
 }
 
 .modal__spec-icon {
-  color: var(--carmine);
+  color: #C8102E;
+  background: #FFF1F3;
+  border: 1px solid #F7D4DA;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: inline-flex;
-  margin-top: 2px;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+}
+
+.modal__spec-icon svg {
+  width: 19px;
+  height: 19px;
+  stroke: #C8102E;
 }
 
 .modal__spec strong {
