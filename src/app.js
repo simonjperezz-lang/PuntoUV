@@ -403,7 +403,7 @@ function openModal(productId) {
             </span>
             <div>
               <strong>Incluye estuche rígido</strong>
-              <span>Estuche rígido incluido en cada par.</span>
+<span>Protegidos y listos para llevar a todos lados.</span>
             </div>
           </div>
         </div>
