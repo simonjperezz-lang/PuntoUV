@@ -112,16 +112,20 @@ function saveCart() {
 }
 
 // --- Carga de catálogo ---
+// --- Carga de catálogo ---
 async function init() {
   try {
     if (CONFIG?.SHEET_CSV_URL && !CONFIG.SHEET_CSV_URL.includes('TU_')) {
-      const res = await fetch(CONFIG.SHEET_CSV_URL);
+      const sep = CONFIG.SHEET_CSV_URL.includes('?') ? '&' : '?';
+      const res = await fetch(`${CONFIG.SHEET_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Error al leer la planilla');
       const csv = await res.text();
       products = parseCSV(csv);
     } else {
       products = DEMO_PRODUCTS;
     }
-  } catch {
+  } catch (err) {
+    console.warn('No se pudo cargar Google Sheets; usando catálogo local.', err);
     products = DEMO_PRODUCTS;
   }
 
@@ -132,25 +136,82 @@ async function init() {
   bindEvents();
 }
 
+function parseCSVRows(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(cell.trim());
+        cell = '';
+      } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+        row.push(cell.trim());
+        if (row.some(v => v !== '')) rows.push(row);
+        row = [];
+        cell = '';
+        if (ch === '\r') i++;
+      } else if (ch !== '\r') {
+        cell += ch;
+      }
+    }
+  }
+  if (cell !== '' || row.length) {
+    row.push(cell.trim());
+    if (row.some(v => v !== '')) rows.push(row);
+  }
+  return rows;
+}
+
 function parseCSV(text) {
-  const lines = text.trim().split('\n').filter(Boolean);
-  if (lines.length < 2) return DEMO_PRODUCTS;
-  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
-  return lines.slice(1).map((line, i) => {
-    const values = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+  const rows = parseCSVRows(text);
+  if (rows.length < 2) return DEMO_PRODUCTS;
+
+  const headers = rows[0].map(h => h.toLowerCase().trim());
+  const byId = new Map(DEMO_PRODUCTS.map(p => [p.id, p]));
+
+  return rows.slice(1).map((values, i) => {
     const row = {};
-    headers.forEach((h, idx) => row[h] = values[idx] || '');
+    headers.forEach((h, idx) => row[h] = (values[idx] || '').trim());
+
+    const id = row.id || `prod-${i}`;
+    const base = byId.get(id);
+
+    const rawPrice = String(row.precio || row.price || '').replace(/[^\d]/g, '');
+    const parsedPrice = Number(rawPrice);
+    const price = parsedPrice > 0 ? parsedPrice : (base ? base.price : 0);
+
+    const sheetImg = row.imagen || row.image || '';
+    const image = sheetImg || (base ? base.image : DEMO_PRODUCTS[0].image);
+    const images = !sheetImg && base?.images ? base.images : undefined;
+
     return {
-      id: row.id || `prod-${i}`,
-      name: row.nombre || row.name || 'Modelo Punto UV',
-      category: row.categoria || row.category || 'General',
-      price: Number(String(row.precio || row.price).replace(/[^0-9.-]/g, '')) || 0,
-      image: row.imagen || row.image || DEMO_PRODUCTS[0].image,
-      description: row.descripcion || row.description || 'Protección UV400. Estuche rígido incluido.'
+      id,
+      name: row.nombre || row.name || base?.name || 'Modelo Punto UV',
+      category: row.categoria || row.category || base?.category || 'General',
+      price,
+      image,
+      ...(images ? { images } : {}),
+      description: row.descripcion || row.description || base?.description || 'Protección UV400. Estuche rígido incluido.'
     };
   });
 }
-
 function populateCategories() {
   const select = document.getElementById('categoryFilter');
   const cats = [...new Set(products.map(p => p.category))];
