@@ -193,9 +193,8 @@ function renderCatalog() {
         <p class="card__desc">${p.description || 'Protección UV400 · Estuche rígido incluido'}</p>
         <p class="card__price">${fmt(p.price)}</p>
         <div class="card__actions">
-          <button class="btn btn--outline" style="flex:1" data-view="${p.id}">Ver</button>
-          <button class="btn btn--primary" style="flex:2" data-add="${p.id}">Agregar</button>
-        </div>
+  <button class="btn btn--primary" style="width:100%" data-add="${p.id}">Agregar</button>
+</div>
       </div>
     </article>`;
   }).join('');
