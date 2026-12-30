@@ -322,15 +322,15 @@ function openModal(productId) {
         <p class="modal__desc">${p.description || 'Protección UV400 real. Estuche rígido incluido.'}</p>
 
         <div class="modal__specs">
-          <div class="modal__spec">
-            <span class="modal__spec-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </span>
-            <div>
-              <strong>Filtro UV400 real</strong>
-              <span>Bloquea los rayos UVA y UVB hasta 400 nm.</span>
-            </div>
-          </div>
+         <div class="modal__spec">
+  <span class="modal__spec-icon">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  </span>
+  <div>
+    <strong>Filtro UV400 real</strong>
+    <span>Protección solar real para tus ojos.</span>
+  </div>
+</div>
           <div class="modal__spec">
             <span class="modal__spec-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
