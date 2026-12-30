@@ -192,7 +192,7 @@ function parseCSV(text) {
     const id = row.id || `prod-${i}`;
     const base = byId.get(id);
 
-    const rawPrice = String(row.precio || row.price || '').replace(/[^\d]/g, '');
+    const rawPrice = String(row.precio || row.price || '').replace(/,\d{1,2}$/, '').replace(/[^\d]/g, '');
     const parsedPrice = Number(rawPrice);
     const price = parsedPrice > 0 ? parsedPrice : (base ? base.price : 0);
 
