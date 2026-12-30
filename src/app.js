@@ -386,8 +386,7 @@ function openModal(productId) {
         <span class="modal__cat">${p.category}</span>
         <h3 class="modal__title">${p.name}</h3>
         <p class="modal__price">${fmt(p.price)}</p>
-        <p class="modal__desc">${p.description || 'Protección UV400 real. Estuche rígido incluido.'}</p>
-
+        <p class="modal__desc">${(p.description || 'Protección UV400 real.').replace(/\s*Estuche rígido incluido\.?/gi, '')}</p>
         <div class="modal__specs">
          <div class="modal__spec">
   <span class="modal__spec-icon">
