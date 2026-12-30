@@ -358,7 +358,9 @@ function openModal(productId) {
   `;
   document.getElementById('productModal').classList.remove('hidden');
 }
-
+function closeModal() {
+  document.getElementById('productModal').classList.add('hidden');
+}
 function openDrawer() {
   document.getElementById('cartOverlay').classList.remove('hidden');
   document.getElementById('cartDrawer').classList.remove('hidden');
